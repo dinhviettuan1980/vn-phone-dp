@@ -255,6 +255,7 @@ spamReportForm.addEventListener("submit", async (e) => {
 const tabButtons = document.querySelectorAll(".tab-btn");
 const tabPanels = {
   lookup: document.getElementById("tab-lookup"),
+  list: document.getElementById("tab-list"),
   calllog: document.getElementById("tab-calllog"),
   ops: document.getElementById("tab-ops"),
 };
@@ -266,6 +267,9 @@ tabButtons.forEach((btn) => {
     Object.entries(tabPanels).forEach(([key, panel]) => {
       panel.hidden = key !== btn.dataset.tab;
     });
+    if (btn.dataset.tab === "list" && !phoneListLoaded) {
+      loadPhoneList(true);
+    }
     if (btn.dataset.tab === "calllog") {
       loadSummary();
       loadUnknown();
@@ -721,4 +725,92 @@ function startOpsAutoRefresh() {
   opsRefreshTimer = setInterval(() => {
     if (opsTabActive) loadOpsDashboard();
   }, REFRESH_SECONDS * 1000);
+}
+
+// ---------------------------------------------------------------------------
+// "Danh sách" tab: browse every collected number (GET /api/v1/phones)
+// ---------------------------------------------------------------------------
+const PHONE_LIST_PAGE = 50;
+const phoneListEl = document.getElementById("phone-list");
+const listSummaryEl = document.getElementById("list-summary");
+const listMoreBtn = document.getElementById("list-more");
+const listStatusEl = document.getElementById("list-status");
+const listInput = document.getElementById("list-input");
+let phoneListLoaded = false;
+let phoneListOffset = 0;
+let phoneListQuery = "";
+
+const PHONE_TYPE_LABEL = {
+  MOBILE: "Di động",
+  LANDLINE: "Cố định",
+  HOTLINE_1900: "1900",
+  HOTLINE_1800: "1800",
+  SHORT_CODE: "Đầu số ngắn",
+  UNKNOWN: "Khác",
+};
+
+function formatListPhone(e164) {
+  return e164.startsWith("+84") ? "0" + e164.slice(3) : e164;
+}
+
+async function loadPhoneList(reset) {
+  if (reset) {
+    phoneListOffset = 0;
+    phoneListEl.innerHTML = "";
+  }
+  listStatusEl.hidden = false;
+  listStatusEl.textContent = "Đang tải…";
+  listMoreBtn.hidden = true;
+  try {
+    const params = new URLSearchParams({ limit: String(PHONE_LIST_PAGE), offset: String(phoneListOffset) });
+    if (phoneListQuery) params.set("q", phoneListQuery);
+    const res = await fetch(`/api/v1/phones?${params}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    phoneListLoaded = true;
+    phoneListEl.insertAdjacentHTML(
+      "beforeend",
+      data.items
+        .map((it) => {
+          const phone = formatListPhone(it.phone_e164);
+          const name = it.top_name ? escapeHtml(it.top_name) : '<span class="muted">Chưa rõ danh tính</span>';
+          return `<li><button type="button" class="phone-list-item" data-phone="${escapeHtml(phone)}">
+            <span class="pl-main"><span class="pl-phone">${escapeHtml(phone)}</span><span class="pl-name">${name}</span></span>
+            <span class="pl-meta"><span class="badge">${escapeHtml(PHONE_TYPE_LABEL[it.phone_type] ?? it.phone_type)}</span><span class="pl-count">${it.observation_count.toLocaleString("vi-VN")} lần thấy</span></span>
+          </button></li>`;
+        })
+        .join("")
+    );
+    phoneListOffset += data.items.length;
+    listSummaryEl.textContent = phoneListQuery
+      ? `${data.total.toLocaleString("vi-VN")} số khớp "${phoneListQuery}" · đang hiện ${phoneListOffset}`
+      : `Tổng ${data.total.toLocaleString("vi-VN")} số đã thu thập · đang hiện ${phoneListOffset}. Chạm vào một số để xem chi tiết.`;
+    listMoreBtn.hidden = phoneListOffset >= data.total;
+    listStatusEl.hidden = data.total !== 0;
+    listStatusEl.textContent = data.total === 0 ? "Không có số nào khớp." : "";
+  } catch (err) {
+    listStatusEl.hidden = false;
+    listStatusEl.textContent = `Không tải được danh sách (${err.message}).`;
+  }
+}
+
+document.getElementById("list-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  phoneListQuery = listInput.value.trim();
+  loadPhoneList(true);
+});
+listMoreBtn.addEventListener("click", () => loadPhoneList(false));
+
+phoneListEl.addEventListener("click", (e) => {
+  const item = e.target.closest(".phone-list-item");
+  if (!item) return;
+  document.querySelector('.tab-btn[data-tab="lookup"]').click();
+  document.getElementById("phone-input").value = item.dataset.phone;
+  lookupPhone(item.dataset.phone);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+// Deep link: vn-phone.tuandv.id.vn/#list opens the "Danh sách" tab directly.
+if (location.hash === "#list") {
+  document.querySelector('.tab-btn[data-tab="list"]').click();
 }

@@ -65,6 +65,24 @@ struct ContentView: View {
                     .buttonStyle(.borderedProminent)
                     .disabled(sync.isSyncing)
 
+                    NavigationLink {
+                        DirectoryListView()
+                    } label: {
+                        HStack {
+                            Text("Xem danh sách số đã nạp")
+                            Spacer()
+                            if let count = sync.lastEntryCount {
+                                Text("\(count)")
+                                    .foregroundStyle(.secondary)
+                            }
+                            Image(systemName: "chevron.right")
+                        }
+                        .padding()
+                    }
+                    .buttonStyle(.bordered)
+                    .frame(maxWidth: .infinity)
+                    .disabled(sync.lastEntryCount == nil)
+
                     Button {
                         showingSettings = true
                     } label: {
@@ -101,6 +119,64 @@ struct ContentView: View {
         }
         .task {
             await sync.sync()
+        }
+    }
+}
+
+/// Browses the caller-ID entries already synced to this phone (read from the
+/// App Group snapshot, so it works offline). The full collected database,
+/// including hotlines that aren't pushed to iOS, is on the web "Danh sách" tab.
+struct DirectoryListView: View {
+    @State private var entries: [DirectoryEntry] = []
+    @State private var query = ""
+
+    private var filtered: [DirectoryEntry] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return entries }
+        let digits = q.filter(\.isNumber)
+        return entries.filter { e in
+            e.label.localizedCaseInsensitiveContains(q)
+                || (!digits.isEmpty && (e.phoneDigits.contains(digits) || Self.display(e.phoneDigits).contains(digits)))
+        }
+    }
+
+    /// "84336128333" -> "0336128333" (how Vietnamese users read numbers).
+    static func display(_ digits: String) -> String {
+        digits.hasPrefix("84") ? "0" + digits.dropFirst(2) : digits
+    }
+
+    var body: some View {
+        List {
+            if entries.isEmpty {
+                Text("Chưa có dữ liệu. Quay lại và bấm \"Đồng bộ dữ liệu ngay\".")
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(filtered) { entry in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(Self.display(entry.phoneDigits))
+                        .font(.body.monospacedDigit().bold())
+                    Text(entry.label)
+                        .font(.subheadline)
+                        .foregroundStyle(entry.label.hasPrefix("⚠️") ? .red : .secondary)
+                }
+                .contextMenu {
+                    Button("Sao chép số") { UIPasteboard.general.string = Self.display(entry.phoneDigits) }
+                }
+            }
+        }
+        .navigationTitle("Danh sách (\(filtered.count))")
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $query, prompt: "Tìm theo số hoặc tên")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Link(destination: URL(string: "https://vn-phone.tuandv.id.vn/#list")!) {
+                    Image(systemName: "globe")
+                }
+            }
+        }
+        .onAppear {
+            entries = (SharedDirectoryStore.load()?.entries ?? [])
+                .sorted { $0.label.localizedCompare($1.label) == .orderedAscending }
         }
     }
 }

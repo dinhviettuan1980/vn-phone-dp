@@ -17,6 +17,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -332,9 +336,18 @@ body {
   gap: 4px;
   padding: 0 16px;
   border-bottom: 1px solid var(--line-soft);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .tab-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
   padding: 10px 18px;
   border: none;
   background: none;
@@ -596,4 +609,110 @@ body {
   padding: 10px 14px;
   margin-top: 8px;
   font-size: 0.82rem;
+}
+
+/* "Danh sách" tab */
+#list-input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  font-size: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+}
+
+.phone-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.phone-list-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.phone-list-item:hover {
+  border-color: var(--accent);
+}
+
+.pl-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pl-phone {
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.pl-name {
+  font-size: 0.85rem;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pl-name .muted {
+  color: var(--ink-3);
+  font-style: italic;
+}
+
+.pl-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.pl-count {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.list-more-btn {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: bold;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .tabs {
+    justify-content: flex-start;
+    padding: 0 8px;
+  }
+  .tab-btn {
+    padding: 10px 12px;
+  }
+  .search-box button {
+    padding: 12px 14px;
+  }
 }

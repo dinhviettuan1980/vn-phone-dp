@@ -15,6 +15,7 @@
 
   <nav class="tabs">
     <button class="tab-btn active" data-tab="lookup">Tra cứu</button>
+    <button class="tab-btn" data-tab="list">Danh sách</button>
     <button class="tab-btn" data-tab="calllog">Nhật ký cuộc gọi</button>
     <button class="tab-btn" data-tab="ops">Vận hành</button>
   </nav>
@@ -80,6 +81,17 @@
           định được chủ thể).
         </p>
       </section>
+    </section>
+
+    <section id="tab-list" class="tab-panel" hidden>
+      <form id="list-form" class="search-box" autocomplete="off">
+        <input id="list-input" type="search" inputmode="search" placeholder="Lọc theo số hoặc tên (VD: BIDV, 0243…)" aria-label="Lọc danh sách" />
+        <button type="submit">Lọc</button>
+      </form>
+      <p id="list-summary" class="hint"></p>
+      <ul id="phone-list" class="phone-list"></ul>
+      <button id="list-more" type="button" class="list-more-btn" hidden>Xem thêm</button>
+      <div id="list-status" class="status" hidden></div>
     </section>
 
     <section id="tab-calllog" class="tab-panel" hidden>

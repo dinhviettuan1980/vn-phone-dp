@@ -91,3 +91,61 @@ export async function searchPhones(query: string, limit = 20) {
     .where(sql`${phoneNumbers.nationalNumber} LIKE ${like}`)
     .limit(limit);
 }
+
+export interface PhoneListItem {
+  phone_e164: string;
+  phone_type: string;
+  observation_count: number;
+  last_seen_at: string;
+  top_name: string | null;
+  top_category: string | null;
+  top_confidence: number | null;
+}
+
+/**
+ * Browsable list of every collected phone number with its best identity
+ * (highest confidence), for the web "Danh sách" tab. `q` matches digits in
+ * the number or a substring of any identity name (case/diacritic-sensitive
+ * ILIKE). Paginated; `total` is the filtered count.
+ */
+export async function listPhones(opts: { q?: string; limit?: number; offset?: number }) {
+  const limit = Math.min(Math.max(opts.limit ?? 50, 1), 200);
+  const offset = Math.max(opts.offset ?? 0, 0);
+  const q = opts.q?.trim() ?? "";
+  const digits = q.replace(/\D/g, "");
+
+  const where = q
+    ? sql`where (${digits ? sql`p.national_number like ${"%" + digits + "%"} or ` : sql``}exists (
+        select 1 from phone_identities pi2
+        where pi2.phone_number_id = p.id and pi2.display_name ilike ${"%" + q + "%"}))`
+    : sql``;
+
+  const rows = await db.execute(sql`
+    select p.phone_e164, p.phone_type, p.observation_count, p.last_seen_at,
+           best.display_name as top_name, best.category as top_category, best.confidence as top_confidence,
+           count(*) over () as total
+    from phone_numbers p
+    left join lateral (
+      select display_name, category, confidence from phone_identities pi
+      where pi.phone_number_id = p.id
+      order by (pi.display_name ilike 'unknown%'), pi.confidence desc, pi.evidence_count desc
+      limit 1
+    ) best on true
+    ${where}
+    order by (best.display_name is null or best.display_name ilike 'unknown%'), p.observation_count desc, p.phone_e164
+    limit ${limit} offset ${offset}
+  `);
+
+  const list = (rows as unknown as { rows?: Record<string, unknown>[] }).rows ?? (rows as unknown as Record<string, unknown>[]);
+  const total = list.length ? Number(list[0].total) : 0;
+  const items: PhoneListItem[] = list.map((r) => ({
+    phone_e164: String(r.phone_e164),
+    phone_type: String(r.phone_type),
+    observation_count: Number(r.observation_count),
+    last_seen_at: new Date(r.last_seen_at as string).toISOString(),
+    top_name: (r.top_name as string | null) ?? null,
+    top_category: (r.top_category as string | null) ?? null,
+    top_confidence: r.top_confidence == null ? null : Number(r.top_confidence),
+  }));
+  return { total, limit, offset, items };
+}

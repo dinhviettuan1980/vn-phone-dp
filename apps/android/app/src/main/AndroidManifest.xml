@@ -9,7 +9,7 @@
 
     <application
         android:label="Tra Số VN"
-        android:icon="@android:drawable/sym_action_call"
+        android:icon="@mipmap/ic_launcher"
         android:theme="@android:style/Theme.DeviceDefault.DayNight"
         android:supportsRtl="true">
 

@@ -23,7 +23,7 @@ enum SyncError: LocalizedError {
 final class SyncService: ObservableObject {
     // Change this if you deploy the API somewhere else.
     static let exportURL = URL(string: "https://vn-phone.tuandv.id.vn/api/v1/export/call-directory")!
-    static let extensionBundleId = "id.vn.tuandv.phoneintel.CallDirectory"
+    static let extensionBundleId = "id.vn.tuandv.phoneintelhd.CallDirectory"
 
     @Published var isSyncing = false
     @Published var lastSyncedAt: Date?
@@ -94,7 +94,7 @@ final class SyncService: ObservableObject {
         }
     }
 
-    private func reloadExtension() async throws {
+    func reloadExtension() async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             CXCallDirectoryManager.sharedInstance.reloadExtension(withIdentifier: Self.extensionBundleId) { error in
                 if let error {

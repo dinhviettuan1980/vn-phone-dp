@@ -9,7 +9,9 @@ final class CallDirectoryHandler: CXCallDirectoryProvider {
     override func beginRequest(with context: CXCallDirectoryExtensionContext) {
         context.delegate = self
 
-        guard let snapshot = SharedDirectoryStore.load() else {
+        // Switch OFF -> complete with no entries: iOS replaces whatever it had
+        // with an empty list (this is always a full, non-incremental reload).
+        guard CallFilterSettings.enabled, let snapshot = SharedDirectoryStore.load() else {
             context.completeRequest()
             return
         }

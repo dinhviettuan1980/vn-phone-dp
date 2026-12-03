@@ -3,6 +3,11 @@ import SwiftUI
 struct ContentView: View {
     @StateObject private var sync = SyncService()
     @State private var showingSettings = false
+    @State private var filterUnknownSMS = MessageFilterSettings.filterUnknown
+    @State private var lastFilterDecision: String?
+    @State private var brandnameSummary = BrandnameSettingsView.summary()
+    @State private var callFilterEnabled = CallFilterSettings.enabled
+    @State private var callFilterError: String?
 
     private var lastSyncedText: String {
         guard let date = sync.lastSyncedAt else { return "Chưa đồng bộ lần nào" }
@@ -100,11 +105,82 @@ struct ContentView: View {
                         Text("Bật nhận diện cuộc gọi")
                             .font(.headline)
                         Text("1. Mở app **Cài đặt** (Settings)")
-                        Text("2. Vào **Điện thoại** → **Chặn cuộc gọi & Nhận diện**")
+                        Text("2. Vào **Ứng dụng** → **Điện thoại** → **Chặn cuộc gọi & Nhận diện**")
                         Text("3. Bật công tắc **Tra Số VN**")
                         Text("Chỉ cần bật một lần. Sau đó mỗi lần đồng bộ trong app này sẽ tự cập nhật danh sách.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
+                    }
+                    .padding()
+                    .background(Color(.secondarySystemBackground))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Số lạ (không có trong Danh bạ)")
+                            .font(.headline)
+
+                        Toggle(isOn: $filterUnknownSMS) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Lờ tin nhắn từ số lạ")
+                                Text("SMS từ số lạ vào mục Rác, không thông báo.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .onChange(of: filterUnknownSMS) { MessageFilterSettings.filterUnknown = $0 }
+
+                        NavigationLink {
+                            BrandnameSettingsView { brandnameSummary = BrandnameSettingsView.summary() }
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Tin brandname (OTP, ngân hàng...)")
+                                        .foregroundStyle(.primary)
+                                    Text(brandnameSummary)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .disabled(!filterUnknownSMS)
+
+                        Text("Cần bật một lần: **Cài đặt → Ứng dụng → Tin nhắn → Không xác định & Spam → Lọc SMS → Tra Số VN**. Muốn lờ cả iMessage lạ thì bật thêm **Lọc người gửi không xác định** ở cùng màn đó.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+
+                        Text("Lần lọc gần nhất: \(lastFilterDecision ?? "chưa có — bộ lọc chưa được iOS gọi lần nào")")
+                            .font(.caption.monospaced())
+                            .foregroundStyle(.secondary)
+                            .onAppear { lastFilterDecision = MessageFilterDiagnostics.last }
+                            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+                                lastFilterDecision = MessageFilterDiagnostics.last
+                            }
+
+                        Divider()
+
+                        Toggle(isOn: $callFilterEnabled) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Nhận diện / chặn cuộc gọi theo danh sách")
+                                Text(callFilterEnabled
+                                     ? "Đang dùng danh sách số đã đồng bộ: hiện tên tổ chức, chặn số lừa đảo nếu đã bật."
+                                     : "Tắt: danh sách rỗng, mọi cuộc gọi đổ chuông như iPhone bình thường.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .onChange(of: callFilterEnabled) { newValue in
+                            CallFilterSettings.enabled = newValue
+                            Task {
+                                do { try await sync.reloadExtension(); callFilterError = nil }
+                                catch { callFilterError = "Chưa nạp lại được. Kiểm tra đã bật Tra Số VN trong Cài đặt → Ứng dụng → Điện thoại → Chặn cuộc gọi & Nhận diện." }
+                            }
+                        }
+                        if let callFilterError {
+                            Text(callFilterError).font(.footnote).foregroundStyle(.red)
+                        }
                     }
                     .padding()
                     .background(Color(.secondarySystemBackground))

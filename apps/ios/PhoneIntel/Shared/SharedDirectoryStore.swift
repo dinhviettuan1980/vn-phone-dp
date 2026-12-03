@@ -27,7 +27,7 @@ struct DirectorySnapshot: Codable {
 /// (which iOS runs in a separate sandboxed process, no network access during
 /// an incoming call) see the same data.
 enum SharedDirectoryStore {
-    static let appGroupId = "group.id.vn.tuandv.phoneintel"
+    static let appGroupId = "group.id.vn.tuandv.phoneintelhd"
     private static let fileName = "directory-snapshot.json"
 
     private static var fileURL: URL? {

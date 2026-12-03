@@ -21,15 +21,15 @@ nạp sẵn trên máy trước đó. Vì vậy:
 ## Trạng thái hiện tại (2026-09-04)
 
 **Đã cài thành công lên iPhone của Tuan** (iPhone 13 Pro Max), ký bằng
-team trả phí **IMIP TECHNOLOGY AND SOLUTION CONSULTANCY JOINT STOCK
-COMPANY** (`DEVELOPMENT_TEAM: GXSFH7K2X5` trong `project.yml`, Apple ID
+team trả phí **HD INVESTMENT TRADING PRODUCTION COMPANY LIMITED**
+(`DEVELOPMENT_TEAM: V88TR24Z7K` trong `project.yml`, Apple ID
 `tuandv@gmail.com` có role Developer ở team này) — **không phải** Personal
 Team miễn phí, nên **không bị giới hạn hết hạn 7 ngày**.
 
 Toàn bộ build + cài + mở app đã làm qua dòng lệnh (`xcodebuild` +
 `xcrun devicectl`), không cần mở Xcode GUI. Việc duy nhất còn lại luôn cần
 thao tác tay trên máy (Apple bắt buộc, không tự động hoá được): bật
-extension trong **Cài đặt → Điện thoại → Chặn cuộc gọi & Nhận diện → Tra
+extension trong **Cài đặt → Ứng dụng → Điện thoại → Chặn cuộc gọi & Nhận diện → Tra
 Số VN**.
 
 **Lưu ý về signing đã thử qua** (để nhớ nếu cần build lại):
@@ -38,7 +38,11 @@ Số VN**.
 - Personal Team miễn phí của `tuandv@gmail.com`: bị lỗi "reached the
   maximum number of registered iPhone devices" (giới hạn ~3 thiết bị/năm
   của free account).
-- → Chuyển sang team **IMIP** (trả phí, đã có sẵn quyền Developer) — build
+- 2026-12-02: chuyển từ team **IMIP** (`GXSFH7K2X5`) sang **HD INVESTMENT
+  TRADING** (`V88TR24Z7K`) vì chủ tài khoản IMIP chưa đồng ý PLA mới của
+  Apple → không đăng ký được bundle ID mới (extension lọc SMS). Đổi team nên
+  bundle ID cũng đổi `phoneintel` → `phoneintelhd` (cài thành app mới).
+- → Trước đó chuyển sang team **IMIP** (trả phí, đã có sẵn quyền Developer) — build
   thành công ngay.
 
 ## Build & cài lên iPhone qua dòng lệnh (đã dùng thành công)
@@ -56,7 +60,7 @@ APP_PATH="$(find ~/Library/Developer/Xcode/DerivedData -name PhoneIntel.app -pat
 xcrun devicectl device install app --device <DEVICE_ID> "$APP_PATH"
 
 # Mở app
-xcrun devicectl device process launch --device <DEVICE_ID> id.vn.tuandv.phoneintel
+xcrun devicectl device process launch --device <DEVICE_ID> id.vn.tuandv.phoneintelhd
 ```
 
 Yêu cầu: `DEVELOPMENT_TEAM` trong `project.yml` phải là team ID hợp lệ mà
@@ -80,6 +84,21 @@ Chỉ áp dụng nếu dùng Personal Team thay vì team trả phí như hiện 
 - App tự hết hạn sau **7 ngày** — cần cắm cáp build lại (chỉ re-sign, vài giây).
 - Giới hạn ~3 thiết bị đăng ký/năm, không tự gỡ được qua dòng lệnh.
 
+## Ẩn tin nhắn từ số lạ (Message Filter Extension)
+
+Target `PhoneIntelMessageFilter` (IdentityLookup). iOS chỉ gửi cho extension
+các SMS/MMS từ người gửi **không có trong Danh bạ**; extension trả `.junk` →
+tin vào mục Rác, không thông báo. Người gửi brandname (có chữ cái, vd.
+Vietcombank — nơi gửi OTP) mặc định vẫn cho qua. Cả hai là công tắc ở màn
+hình chính: "Lờ tin nhắn từ số lạ" (mặc định BẬT) và "Vẫn nhận tin brandname"
+(mặc định BẬT), lưu trong App Group UserDefaults, extension đọc mỗi lần có tin.
+Cuộc gọi: công tắc "Nhận diện / chặn cuộc gọi theo danh sách" (mặc định TẮT).
+BẬT → Call Directory Extension nạp danh sách đã đồng bộ (nhãn + số bị chặn);
+TẮT → extension nạp danh sách rỗng. Đổi công tắc là reload extension ngay. Không lọc được iMessage (giới hạn của Apple) — dùng
+toggle hệ thống "Lọc người gửi không xác định".
+
+Bật một lần: **Cài đặt → Ứng dụng → Tin nhắn → Không xác định & Spam → Lọc SMS → Tra Số VN**.
+
 ## Đồng bộ dữ liệu
 
 Không có nền tự động (background refresh) trong bản demo này — mở app và
@@ -90,6 +109,6 @@ tự đồng bộ định kỳ nếu cần (chưa làm ở bản này).
 
 - API export: `https://vn-phone.tuandv.id.vn/api/v1/export/call-directory`
   (sửa trong `PhoneIntel/App/SyncService.swift` nếu deploy nơi khác).
-- Bundle ID: `id.vn.tuandv.phoneintel` (app), `id.vn.tuandv.phoneintel.CallDirectory` (extension).
-- App Group: `group.id.vn.tuandv.phoneintel` — phải khớp giữa `project.yml`
+- Bundle ID: `id.vn.tuandv.phoneintelhd` (app), `id.vn.tuandv.phoneintelhd.CallDirectory` (extension).
+- App Group: `group.id.vn.tuandv.phoneintelhd` — phải khớp giữa `project.yml`
   và cả 2 file `.entitlements`.

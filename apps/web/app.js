@@ -258,6 +258,7 @@ const tabPanels = {
   list: document.getElementById("tab-list"),
   calllog: document.getElementById("tab-calllog"),
   ops: document.getElementById("tab-ops"),
+  app: document.getElementById("tab-app"),
 };
 
 tabButtons.forEach((btn) => {
@@ -813,4 +814,8 @@ phoneListEl.addEventListener("click", (e) => {
 // Deep link: vn-phone.tuandv.id.vn/#list opens the "Danh sách" tab directly.
 if (location.hash === "#list") {
   document.querySelector('.tab-btn[data-tab="list"]').click();
+}
+// vn-phone.tuandv.id.vn/#app opens the "Cài app" (Android download) tab.
+if (location.hash === "#app") {
+  document.querySelector('.tab-btn[data-tab="app"]').click();
 }

@@ -18,6 +18,7 @@
     <button class="tab-btn" data-tab="list">Danh sách</button>
     <button class="tab-btn" data-tab="calllog">Nhật ký cuộc gọi</button>
     <button class="tab-btn" data-tab="ops">Vận hành</button>
+    <button class="tab-btn" data-tab="app">Cài app</button>
   </nav>
 
   <main class="container">
@@ -241,6 +242,38 @@
       <div id="ops-jobs-table-wrap"></div>
     </section>
 
+
+    <section id="tab-app" class="tab-panel" hidden>
+      <div class="app-download">
+        <h2>Tra Số VN cho Android</h2>
+        <p class="hint">
+          Lờ tin nhắn từ số lạ, chặn hoặc im lặng cuộc gọi lạ, hiện tên ngân hàng khi
+          số đã biết gọi đến. Android 10 trở lên.
+        </p>
+        <a class="download-btn" href="download/TraSoVN.apk" download>⬇ Tải TraSoVN.apk</a>
+
+        <h3>Cài đặt</h3>
+        <ol>
+          <li>Mở file vừa tải. Nếu máy hỏi, cho phép <b>cài ứng dụng từ nguồn này</b>
+              (trình duyệt / Files).</li>
+          <li>Mở app <b>Tra Số VN</b>, cho phép <b>Danh bạ</b> (để biết số nào là số lạ).</li>
+          <li>Bấm <b>"Cấp quyền đọc thông báo"</b> → bật Tra Số VN.</li>
+          <li>Bấm <b>"Đặt Tra Số VN làm app chặn cuộc gọi"</b> → chọn Tra Số VN.</li>
+        </ol>
+        <p class="hint">
+          Thiếu bước nào app sẽ hiện dòng ⚠️ đỏ. Tin nhắn từ số lạ được ẩn thông báo và
+          đánh dấu đã đọc, nhưng vẫn nằm trong app Tin nhắn (giới hạn của Android).
+          Google Play Protect có thể cảnh báo vì app không tải từ Play — chọn
+          <b>"Vẫn cài đặt"</b>.
+        </p>
+
+        <h3>iPhone</h3>
+        <p class="hint">
+          Bản iPhone chưa phát hành công khai (không qua App Store / TestFlight) —
+          chỉ cài trực tiếp bằng cáp từ máy Mac của chủ dự án.
+        </p>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">

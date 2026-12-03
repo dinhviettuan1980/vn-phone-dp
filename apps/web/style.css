@@ -716,3 +716,19 @@ body {
     padding: 12px 14px;
   }
 }
+
+/* "Cài app" tab */
+.app-download h2 { margin-top: 0; }
+.app-download h3 { margin: 24px 0 8px; }
+.app-download ol { padding-left: 20px; line-height: 1.6; }
+.download-btn {
+  display: inline-block;
+  margin: 8px 0 4px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: white;
+  font-weight: bold;
+  text-decoration: none;
+}
+.download-btn:hover { filter: brightness(0.95); }

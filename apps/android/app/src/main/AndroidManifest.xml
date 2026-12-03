@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- "Số lạ" = not in Contacts: needed to tell known from unknown. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Caller-ID banner for numbers in the synced list. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:label="Tra Số VN"
+        android:icon="@android:drawable/sym_action_call"
+        android:theme="@android:style/Theme.DeviceDefault.DayNight"
+        android:supportsRtl="true">
+
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".BrandnameActivity" android:exported="false" android:label="Tin brandname" />
+        <activity android:name=".DirectoryListActivity" android:exported="false" android:label="Danh sách số đã nạp" />
+
+        <!-- Sees every incoming call before it rings (needs the user to make
+             this app the "Caller ID & spam" app -> ROLE_CALL_SCREENING). -->
+        <service
+            android:name=".CallScreener"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+
+        <!-- Android has no SMS-filter API for non-default SMS apps; instead we
+             read the SMS app's notifications and dismiss the unknown ones. -->
+        <service
+            android:name=".SmsNotificationFilter"
+            android:exported="true"
+            android:label="Tra Số VN – lờ tin nhắn số lạ"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

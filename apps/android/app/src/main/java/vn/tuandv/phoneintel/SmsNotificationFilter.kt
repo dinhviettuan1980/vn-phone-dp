@@ -14,7 +14,22 @@ import android.provider.Telephony
  */
 class SmsNotificationFilter : NotificationListenerService() {
 
+    override fun onListenerConnected() {
+        instance = this
+        sweep()
+    }
+
+    override fun onListenerDisconnected() {
+        if (instance === this) instance = null
+    }
+
+    /** Apply the app filter to what is already in the shade (after turning it on / changing the list). */
+    fun sweep() {
+        runCatching { activeNotifications }.getOrNull()?.forEach { filterApp(it) }
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        if (filterApp(sbn)) return
         val settings = Settings(this)
         if (!settings.filterUnknownSms) return
         if (!isSmsApp(sbn.packageName)) return
@@ -47,18 +62,20 @@ class SmsNotificationFilter : NotificationListenerService() {
         settings.recordSms(sender, "Ẩn thông báo + đánh dấu đã đọc")
     }
 
-    /** The default SMS app, or a well-known one (some phones report no default). */
-    private fun isSmsApp(pkg: String) = pkg == Telephony.Sms.getDefaultSmsPackage(this) || pkg in KNOWN_SMS_APPS
+    /** "Chặn thông báo ứng dụng": true when the notification was removed. */
+    private fun filterApp(sbn: StatusBarNotification): Boolean {
+        if (!AppFilter.shouldBlock(this, sbn)) return false
+        cancelNotification(sbn.key)
+        AppFilter.record(this, sbn)
+        return true
+    }
 
-    private companion object {
-        val KNOWN_SMS_APPS = setOf(
-            "com.google.android.apps.messaging",  // Google Messages
-            "com.samsung.android.messaging",      // Samsung
-            "com.android.mms",                    // Xiaomi/MIUI, many AOSP-based
-            "com.android.messaging",              // AOSP
-            "com.oneplus.mms", "com.coloros.mms", // OnePlus, Oppo/Realme
-            "com.vivo.message", "com.huawei.message",
-        )
+    /** The default SMS app, or a well-known one (some phones report no default). */
+    private fun isSmsApp(pkg: String) = pkg == Telephony.Sms.getDefaultSmsPackage(this) || pkg in AppFilter.SMS_APPS
+
+    companion object {
+        /** The running listener, so the settings screens can re-apply the filter at once. */
+        @Volatile var instance: SmsNotificationFilter? = null
     }
 
     private fun markAsRead(n: Notification) {

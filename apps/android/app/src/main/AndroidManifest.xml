@@ -7,6 +7,14 @@
     <!-- Caller-ID banner for numbers in the synced list. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- "Ứng dụng được báo" lists the apps on the launcher (Android 11+ package visibility). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
         android:label="Tra Số VN"
         android:icon="@mipmap/ic_launcher"
@@ -21,6 +29,8 @@
         </activity>
         <activity android:name=".BrandnameActivity" android:exported="false" android:label="Tin brandname" />
         <activity android:name=".DirectoryListActivity" android:exported="false" android:label="Danh sách số đã nạp" />
+        <activity android:name=".AppsActivity" android:exported="false" android:label="Ứng dụng được báo" />
+        <activity android:name=".BlockedLogActivity" android:exported="false" android:label="Thông báo đã chặn" />
 
         <!-- Sees every incoming call before it rings (needs the user to make
              this app the "Caller ID & spam" app -> ROLE_CALL_SCREENING). -->
@@ -34,11 +44,12 @@
         </service>
 
         <!-- Android has no SMS-filter API for non-default SMS apps; instead we
-             read the SMS app's notifications and dismiss the unknown ones. -->
+             read the SMS app's notifications and dismiss the unknown ones.
+             The same listener removes notifications of apps not allowed. -->
         <service
             android:name=".SmsNotificationFilter"
             android:exported="true"
-            android:label="Tra Số VN – lờ tin nhắn số lạ"
+            android:label="Tra Số VN – lọc tin nhắn &amp; thông báo"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />

@@ -33,6 +33,9 @@ class MainActivity : Activity() {
     private lateinit var roleButton: Button
     private lateinit var callLast: TextView
     private lateinit var contactsWarning: TextView
+    private lateinit var appsButton: Button
+    private lateinit var appsLogButton: Button
+    private lateinit var appsAccess: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -115,6 +118,32 @@ class MainActivity : Activity() {
             modeGroup, roleStatus, roleButton, callLast,
         ))
 
+        // --- Other apps' notifications ---
+        val appsSwitch = Switch(this).apply {
+            text = "Chỉ cho app đã chọn hiện thông báo"
+            textSize = 15f
+            isChecked = AppFilter.isEnabled(this@MainActivity)
+            setOnCheckedChangeListener { _, on ->
+                AppFilter.setEnabled(this@MainActivity, on)
+                if (on) SmsNotificationFilter.instance?.sweep()
+                refresh()
+            }
+        }
+        appsButton = Button(this).apply {
+            setOnClickListener { startActivity(Intent(this@MainActivity, AppsActivity::class.java)) }
+        }
+        appsLogButton = Button(this).apply {
+            setOnClickListener { startActivity(Intent(this@MainActivity, BlockedLogActivity::class.java)) }
+        }
+        appsAccess = text("")
+        root.addView(card().add(
+            text("Thông báo ứng dụng", 17f, bold = true),
+            appsSwitch,
+            text("Bật: chỉ các app bạn tick (VD Zalo, Grab, Be) được hiện thông báo, app khác bị gỡ ngay và ghi lại để xem sau. " +
+                "Gọi điện, SMS và báo thức không bị ảnh hưởng.", 13f, secondary = true),
+            appsAccess, appsButton, appsLogButton,
+        ))
+
         setContentView(ScrollView(this).apply { addView(root) })
         requestRuntimePermissions()
         if (Directory.load(this) == null) sync()
@@ -139,6 +168,13 @@ class MainActivity : Activity() {
         smsAccess.text = if (listenerOn) "✅ Đã có quyền đọc thông báo" else "⚠️ Chưa có quyền đọc thông báo — lọc tin nhắn chưa chạy"
         smsAccessButton.visibility = if (listenerOn) android.view.View.GONE else android.view.View.VISIBLE
         smsLast.text = "Lần lọc tin gần nhất: ${settings.lastSms ?: "chưa có"}"
+
+        val appsOn = AppFilter.isEnabled(this)
+        appsButton.isEnabled = appsOn
+        appsButton.text = "Chọn app được báo (${AppFilter.allowed(this).size} app)"
+        appsLogButton.text = "Thông báo đã chặn (${AppFilter.log(this).size})"
+        appsAccess.text = if (!appsOn) "" else if (listenerOn) "✅ Đang chặn thông báo app khác" else "⚠️ Cần cấp quyền đọc thông báo (nút ở phần Tin nhắn) thì mới chặn được"
+        appsAccess.visibility = if (appsOn) android.view.View.VISIBLE else android.view.View.GONE
 
         val roleOn = getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
         roleStatus.text = if (roleOn) "✅ Đang là app chặn cuộc gọi" else "⚠️ Chưa là app chặn cuộc gọi — phần cuộc gọi chưa chạy"

@@ -27,6 +27,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Trang web tra cứu (vn-phone.tuandv.id.vn) ngay trong app; link gửi qua Zalo/tin nhắn mở thẳng vào đây. -->
+        <activity
+            android:name=".WebActivity"
+            android:exported="true"
+            android:label="Tra cứu số"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode">
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="vn-phone.tuandv.id.vn" />
+            </intent-filter>
+        </activity>
         <activity android:name=".BrandnameActivity" android:exported="false" android:label="Tin brandname" />
         <activity android:name=".DirectoryListActivity" android:exported="false" android:label="Danh sách số đã nạp" />
         <activity android:name=".AppsActivity" android:exported="false" android:label="Ứng dụng được báo" />

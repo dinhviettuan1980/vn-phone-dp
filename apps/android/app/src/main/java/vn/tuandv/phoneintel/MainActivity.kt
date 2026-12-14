@@ -53,6 +53,16 @@ class MainActivity : Activity() {
         }
         root.addView(contactsWarning)
 
+        // --- Trang web tra cứu ---
+        root.addView(card().add(
+            text("Tra cứu số", 17f, bold = true),
+            text("Tra một số bất kỳ, báo cáo số lừa đảo, xem danh sách — mở trang vn-phone.tuandv.id.vn ngay trong app.", secondary = true),
+            Button(this).apply {
+                text = "🔎 Mở trang tra cứu"
+                setOnClickListener { startActivity(Intent(this@MainActivity, WebActivity::class.java)) }
+            },
+        ))
+
         // --- Sync ---
         syncStatus = text("", secondary = true)
         syncButton = Button(this).apply { text = "Đồng bộ dữ liệu ngay"; setOnClickListener { sync() } }

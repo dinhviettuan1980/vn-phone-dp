@@ -819,3 +819,12 @@ if (location.hash === "#list") {
 if (location.hash === "#app") {
   document.querySelector('.tab-btn[data-tab="app"]').click();
 }
+// Inside the Tra Số VN Android app (WebView UA "TraSoApp/x"): the app is already installed,
+// so the "Cài app" tab is pointless — hide it.
+if (/TraSoApp\//.test(navigator.userAgent)) {
+  const appTab = document.querySelector('.tab-btn[data-tab="app"]');
+  if (appTab) {
+    if (appTab.classList.contains("active")) document.querySelector('.tab-btn[data-tab="lookup"]').click();
+    appTab.hidden = true;
+  }
+}
